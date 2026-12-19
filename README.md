@@ -2,7 +2,7 @@
 
 **Tietopuu** ("data tree" in Finnish) is a typed, human-readable tree data format. Every value carries an explicit type, nesting is shown by indentation, and the whole thing maps one-to-one onto JSON-like data.
 
-This crate is the Rust parser and writer. It has **no dependencies**, forbids nothing clever, and behaves the same as the [Python implementation](../README.md): both pass the same shared test suite in [`spec/`](../spec).
+This crate is the Rust parser and writer. It has **no dependencies** and behaves the same as the [Python implementation](../README.md): both pass the same shared test suite in [`spec/`](../spec).
 
 ```
 tietopuu 1
@@ -21,7 +21,7 @@ people  dict[]
 - [Why another format?](#why-another-format)
 - [The format in 5 minutes](#the-format-in-5-minutes)
 - [Format reference](#format-reference)
-- [Rust API](#rust-api)
+- [Rust API](#rust-api) (install, read, write, errors)
 - [HTTP: media type and example server](#http-media-type-and-example-server)
 - [Limits and safety](#limits-and-safety)
 - [Differences from the Python version](#differences-from-the-python-version)
@@ -103,6 +103,113 @@ The first meaningful line (blank lines and comments are skipped) must be `tietop
 ### Keys
 
 A key matches `[A-Za-z_][A-Za-z0-9_-]*`. Keys are unique within one map, and a duplicate is an error. Order is preserved.
+
+### Types
+
+| Type | Meaning | Example |
+|---|---|---|
+| `str` | text | `'hello'` |
+| `int` | integer | `-42` |
+| `float` | number with a fraction or exponent (an integer literal is also accepted) | `1.5`, `2`, `1e3` |
+| `bool` | boolean | `true` / `false` |
+| `any` | a single string, bool, int, float or `null`, whichever the literal says | `'x'`, `7`, `null` |
+| `dict` | map | block, `{}` or `null` |
+| `str[]` `int[]` `float[]` `bool[]` `any[]` | list of that type | `1 2 3` |
+| `dict[]` | list of maps | `@` items |
+
+Rules that keep it simple:
+
+- A scalar type takes **exactly one** value. Use `type[]` for several.
+- `null` is allowed for scalar types and for `dict`. Inside a list, `null` is only allowed in `any[]`.
+- Lists **cannot nest**. `any[]` cannot contain maps, and lists that mix maps and scalars do not exist.
+- An empty list is written with no values: `tags  str[]`. The writer emits `any[]` for it.
+
+### Strings
+
+Single-quoted, on one line. Escapes:
+
+| Escape | Meaning |
+|---|---|
+| `\\` | backslash |
+| `\'` | single quote |
+| `\n` `\r` `\t` | newline, carriage return, tab |
+| `\uXXXX` | a code point, 4 hex digits |
+
+Raw control characters (below U+0020) are not allowed inside a string. Surrogate escapes (`\uD800`–`\uDFFF`) are rejected, so a document always decodes to valid Unicode. A closing quote must be followed by a space, `#` or the end of the line.
+
+### Numbers
+
+Strict, to avoid surprises:
+
+```
+int    -?(0|[1-9][0-9]*)
+float  -?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?
+```
+
+No `+1`, `01`, `.5`, `1.`, `NaN`, `Infinity` or hex. A number token is at most 64 characters. In Rust, `int` is an `i64`, and a value outside that range is an error.
+
+### Maps and lists of maps
+
+```
+address  dict            # indented block
+  city   str  'Oslo'
+
+nothing  dict  {}        # empty map
+unknown  dict  null      # null map
+
+items    dict[]          # list of maps
+  @                      # one item, its fields indented below
+    id   int  1
+  @ {}                   # an empty item
+```
+
+A `dict` with no value and no block is an error. A `dict[]` with no items is an empty list.
+
+## Rust API
+
+### Install
+
+**From crates.io** (recommended):
+
+```bash
+cargo add tietopuu@0.1.1
+```
+
+or in `Cargo.toml`:
+
+```toml
+[dependencies]
+tietopuu = "0.1.1"
+```
+
+**From a local checkout**, for example while you work on the crate or use it from another project such as fornthulani:
+
+```bash
+git clone https://github.com/thomas666-beast/tietopuu-py
+```
+
+```toml
+[dependencies]
+tietopuu = { path = "../tietopuu-py/rust" }
+```
+
+The path is relative to the `Cargo.toml` that uses the crate. Here `tietopuu-py` sits next to your project, so adjust the number of `../` to match your layout. Cargo picks up changes in the checkout on the next build.
+
+You can set both a version and a path:
+
+```toml
+tietopuu = { version = "0.1.1", path = "../tietopuu-py/rust" }
+```
+
+Cargo uses the local path while you build in the workspace. When you publish your own crate, it uses `0.1.1` from crates.io, because `cargo publish` does not allow path-only dependencies.
+
+**From git**, without cloning:
+
+```toml
+tietopuu = { git = "https://github.com/thomas666-beast/tietopuu-py", branch = "main" }
+```
+
+Cargo searches the repository for a package named `tietopuu`, so it finds the crate in `rust/`.
 
 ### Types
 
