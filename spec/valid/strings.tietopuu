@@ -1,0 +1,7 @@
+tietopuu 1
+a str 'it\'s'
+b str 'line\nbreak'
+c str '\u00e9\\'
+d str 'Zażółć 日本'
+e str ''
+f str 'a # not comment'

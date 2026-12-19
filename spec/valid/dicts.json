@@ -1,0 +1,11 @@
+{
+  "person": {
+    "name": "Mira",
+    "address": {
+      "city": "Oslo",
+      "postal": "0150"
+    }
+  },
+  "empty": {},
+  "nothing": null
+}

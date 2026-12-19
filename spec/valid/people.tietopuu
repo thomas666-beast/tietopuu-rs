@@ -1,0 +1,19 @@
+tietopuu 1
+
+people  dict[]
+  @
+    name       str    'Mira'
+    age        int    29
+    active     bool   true
+    interests  str[]  'research' 'maps'
+    address    dict
+      city     str    'Oslo'
+      postal   str    '0150'
+  @
+    name       str    'Jon'
+    age        int    34
+    active     bool   false
+    interests  str[]  'music'
+    address    dict
+      city     str    'Bergen'
+      postal   str    '5003'

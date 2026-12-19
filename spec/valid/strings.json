@@ -1,0 +1,8 @@
+{
+  "a": "it's",
+  "b": "line\nbreak",
+  "c": "é\\",
+  "d": "Zażółć 日本",
+  "e": "",
+  "f": "a # not comment"
+}

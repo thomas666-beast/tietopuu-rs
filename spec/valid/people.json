@@ -1,0 +1,29 @@
+{
+  "people": [
+    {
+      "name": "Mira",
+      "age": 29,
+      "active": true,
+      "interests": [
+        "research",
+        "maps"
+      ],
+      "address": {
+        "city": "Oslo",
+        "postal": "0150"
+      }
+    },
+    {
+      "name": "Jon",
+      "age": 34,
+      "active": false,
+      "interests": [
+        "music"
+      ],
+      "address": {
+        "city": "Bergen",
+        "postal": "5003"
+      }
+    }
+  ]
+}

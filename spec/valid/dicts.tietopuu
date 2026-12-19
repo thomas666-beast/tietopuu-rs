@@ -1,0 +1,8 @@
+tietopuu 1
+person dict
+  name str 'Mira'
+  address dict
+    city str 'Oslo'
+    postal str '0150'
+empty dict {}
+nothing dict null

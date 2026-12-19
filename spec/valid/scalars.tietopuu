@@ -1,0 +1,8 @@
+tietopuu 1
+
+name  str    'Mira'
+age   int    29
+h     float  1.5
+ok    bool   true
+no    bool   false
+none  str    null

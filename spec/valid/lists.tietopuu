@@ -1,0 +1,8 @@
+tietopuu 1
+s str[] 'a' 'b'
+one str[] 'x'
+empty str[]
+i int[] 1 2 3
+f float[] 1.5 2
+b bool[] true false
+m any[] 'x' 1 true null 2.5
