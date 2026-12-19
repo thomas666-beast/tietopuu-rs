@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread;
 use std::time::Duration;
 
-use tietopuu::{dumps, loads, loads_bytes, Value, MEDIA_TYPE};
+use tietopuu::{MEDIA_TYPE, Value, dumps, loads, loads_bytes};
 
 const MAX_BODY: usize = 1 << 20;
 const MAX_PEOPLE: usize = 1000;
@@ -100,7 +100,12 @@ fn read_request(stream: &TcpStream) -> Result<Req, HttpErr> {
         let (k, v) = l.split_once(':').ok_or_else(|| bad("bad header"))?;
         headers.push((k.trim().to_ascii_lowercase(), v.trim().to_string()));
     }
-    let mut req = Req { method: method.to_string(), path, headers, body: Vec::new() };
+    let mut req = Req {
+        method: method.to_string(),
+        path,
+        headers,
+        body: Vec::new(),
+    };
     if header(&req, "transfer-encoding").is_some() {
         return Err(bad("Transfer-Encoding is not supported"));
     }
@@ -112,7 +117,8 @@ fn read_request(stream: &TcpStream) -> Result<Req, HttpErr> {
         return Err((413, "body too large"));
     }
     let mut body = vec![0u8; len];
-    r.read_exact(&mut body).map_err(|_| bad("incomplete body"))?;
+    r.read_exact(&mut body)
+        .map_err(|_| bad("incomplete body"))?;
     req.body = body;
     Ok(req)
 }
@@ -190,8 +196,8 @@ fn to_json(v: &Value) -> serde_json::Value {
 }
 
 fn parse_body(req: &Req) -> Result<Value, (u16, String)> {
-    let ct = header(req, "content-type")
-        .ok_or_else(|| herr(415, "Content-Type header required"))?;
+    let ct =
+        header(req, "content-type").ok_or_else(|| herr(415, "Content-Type header required"))?;
     let mut parts = ct.split(';');
     let mt = parts.next().unwrap_or("").trim().to_ascii_lowercase();
     let tp_type = MEDIA_TYPE;
@@ -240,7 +246,13 @@ fn reason(status: u16) -> &'static str {
     }
 }
 
-fn write_response(mut s: &TcpStream, status: u16, ctype: &str, body: &[u8], extra: &[(&str, &str)]) {
+fn write_response(
+    mut s: &TcpStream,
+    status: u16,
+    ctype: &str,
+    body: &[u8],
+    extra: &[(&str, &str)],
+) {
     let mut head = format!(
         "HTTP/1.1 {} {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nVary: Accept\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n",
         status,
@@ -309,7 +321,13 @@ fn create(req: &Req, store: &Mutex<Vec<Value>>) -> Result<Value, (u16, String)> 
 
 fn route(stream: &TcpStream, req: &Req, fmt: Fmt, store: &Mutex<Vec<Value>>) {
     match (req.method.as_str(), req.path.as_str()) {
-        ("GET", "/health") => send(stream, fmt, 200, &doc("status", Value::Str("ok".into())), &[]),
+        ("GET", "/health") => send(
+            stream,
+            fmt,
+            200,
+            &doc("status", Value::Str("ok".into())),
+            &[],
+        ),
         ("GET", "/people") => {
             let list = lock(store).clone();
             send(stream, fmt, 200, &doc("people", Value::List(list)), &[]);
@@ -319,9 +337,13 @@ fn route(stream: &TcpStream, req: &Req, fmt: Fmt, store: &Mutex<Vec<Value>>) {
             Err((s, m)) => send_error(stream, fmt, s, &m, &[]),
         },
         (_, "/health") => send_error(stream, fmt, 405, "method not allowed", &[("Allow", "GET")]),
-        (_, "/people") => {
-            send_error(stream, fmt, 405, "method not allowed", &[("Allow", "GET, POST")])
-        }
+        (_, "/people") => send_error(
+            stream,
+            fmt,
+            405,
+            "method not allowed",
+            &[("Allow", "GET, POST")],
+        ),
         _ => send_error(stream, fmt, 404, "not found", &[]),
     }
 }
@@ -353,7 +375,9 @@ fn handle(stream: TcpStream, store: &Mutex<Vec<Value>>) {
 }
 
 fn main() {
-    let addr = std::env::args().nth(1).unwrap_or_else(|| "127.0.0.1:8080".to_string());
+    let addr = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "127.0.0.1:8080".to_string());
     let listener = TcpListener::bind(&addr).unwrap_or_else(|e| {
         eprintln!("cannot bind {addr}: {e}");
         std::process::exit(1);

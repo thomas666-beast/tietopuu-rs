@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use tietopuu::{dumps, loads, Value};
+use tietopuu::{Value, dumps, loads};
 
 fn spec_dir() -> PathBuf {
     match std::env::var("TIETOPUU_SPEC") {

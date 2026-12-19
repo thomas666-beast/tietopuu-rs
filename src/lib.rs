@@ -399,13 +399,15 @@ fn group(lines: &[Line], mut i: usize, ind: usize, depth: usize) -> Result<(Dict
         }
         let (base, is_list) = match toks.get(1).and_then(|t| parse_type(t)) {
             Some(x) => x,
-            None => return Err(err(
-                n,
-                format!(
-                    "key {} needs a type (str, int, float, bool, any, dict, or a list like str[])",
-                    key
-                ),
-            )),
+            None => {
+                return Err(err(
+                    n,
+                    format!(
+                        "key {} needs a type (str, int, float, bool, any, dict, or a list like str[])",
+                        key
+                    ),
+                ));
+            }
         };
         let vals = &toks[2..];
         i += 1;
